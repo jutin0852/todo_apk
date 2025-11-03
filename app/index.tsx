@@ -1,5 +1,5 @@
 import { api } from "../convex/_generated/api";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import {
   ScrollView,
   StyleSheet,
@@ -13,107 +13,112 @@ import ThemedContainer from "../components/ThemedContainer";
 import List from "../components/List";
 import ThemedText from "../components/ThemedText";
 import ThemedView from "../components/ThemedView";
-import { StatusBar } from "expo-status-bar";
 import { useTheme } from "../context/ThemeContext";
+import { FilterType, Task } from "../types/task";
+import { Id } from "../convex/_generated/dataModel";
+import { useTask } from "../api/task";
+import DraggableFlatList, {
+  ScaleDecorator,
+} from "react-native-draggable-flatlist";
 
 export default function index() {
-  const tasks = useQuery(api.task.get);
-  console.log(tasks)
-
   const { theme } = useTheme();
-  const [todos, setTodos] = useState([
-    { id: 1, text: "Learn React", completed: false },
-    { id: 2, text: "Build a todo app", completed: true },
-    { id: 3, text: "Master React Native", completed: false },
-    { id: 4, text: "Master React Native", completed: false },
-    { id: 5, text: "Learn React", completed: false },
-    { id: 6, text: "Build a todo app", completed: true },
-    { id: 7, text: "Master React Native", completed: false },
-    { id: 8, text: "Master React Native", completed: false },
-  ]);
+  const {
+    getFilteredTasks,
+    tasks,
+    handleDelete,
+    handleSubmit,
+    handleClear,
+    handleToggle,
+    filter,
+    setFilter,
+  } = useTask();
 
-  const [filter, setFilter] = useState("all");
-  const deleteTodo = (id) => {
-    setTodos(todos.filter((todo) => todo.id !== id));
-  };
+  const filteredTasks = getFilteredTasks();
+  const activeCount = tasks?.filter((task) => !task.completed).length || 0;
+  const updateOrder = useMutation(api.task.updateOrder);
 
-  const handleChange = (id) => {
-    const newTodo = todos.map((todo) => {
-      if (todo.id == id) return { ...todo, completed: !todo.completed };
-      return todo;
-    });
-    setTodos(newTodo);
-  };
-
-  const handleSubmit = (text, checked) => {
-    if (text.trim() == "") return;
-    const id = Date.now();
-    console.log(checked);
-    const newTodo = { id: id, text: text, completed: checked };
-    setTodos([...todos, newTodo]);
-  };
-
-  const handleClear = () => {
-    setTodos(todos.filter((todo) => todo.completed !== true));
-  };
-
-  const filteredTodo = () => {
-    switch (filter) {
-      case "active":
-        return tasks.filter((todo) => !todo.completed);
-      case "completed":
-        return tasks.filter((todo) => todo.completed);
-      default:
-        return tasks;
-    }
-  };
-
-  const getFilteredTodo = filteredTodo();
+  if (!tasks) {
+    return (
+      <ThemedContainer style={styles.container}>
+        <ThemedText style={styles.loading}>Loading...</ThemedText>
+      </ThemedContainer>
+    );
+  }
 
   return (
     <ThemedContainer style={styles.container}>
       <Header handleSubmit={handleSubmit} />
       <View style={[styles.listContainer, { shadowColor: theme.shadow }]}>
-        <ScrollView
-          style={styles.scrollView}
-          showsVerticalScrollIndicator={false}
-          bounces={false}
-        >
-          {getFilteredTodo.map((todo, i) => (
-            <List
-              key={todo._id}
-              style={i == 0 && styles.firstItem}
-              onDelete={() => deleteTodo(todo.id)}
-              handleChange={() => handleChange(todo.id)}
-              completed={todo.completed}
-            >
-              {todo.text}
-            </List>
-          ))}
-          <ThemedView style={styles.listFooter}>
-            <ThemedText>{todos.length} Items left</ThemedText>
-            <TouchableOpacity onPress={handleClear}>
-              <ThemedText>Clear Completed</ThemedText>
-            </TouchableOpacity>
+        {filteredTasks.length === 0 ? (
+          <ThemedView style={styles.emptyState}>
+            <ThemedText style={styles.emptyText}>
+              {filter === "completed"
+                ? "No completed tasks"
+                : filter === "active"
+                  ? "No active tasks"
+                  : "No tasks yet"}
+            </ThemedText>
           </ThemedView>
-        </ScrollView>
+        ) : (
+          <>
+            <ThemedView style={{ borderRadius: 5 }}>
+              <DraggableFlatList
+                style={{ borderRadius: 5 }}
+                showsVerticalScrollIndicator={false} 
+                data={tasks}
+                keyExtractor={(tasks) => tasks._id}
+                onDragEnd={({ data }) => {
+                  updateOrder({
+                    tasks: data.map((task, index) => ({
+                      id: task._id,
+                      order: index,
+                    })),
+                  });
+                }}
+                renderItem={({ item, drag, isActive }) => (
+                  <TouchableOpacity onLongPress={drag}>
+                    <List
+                      key={item._id}
+                      onDelete={() => handleDelete(item._id)}
+                      handleChange={() => handleToggle(item._id)}
+                      completed={item.completed}
+                    >
+                      {item.text}
+                    </List>
+                  </TouchableOpacity>
+                )}
+              />
+            </ThemedView>
+          </>
+        )}
+        <ThemedView style={styles.listFooter}>
+          <ThemedText>
+            {activeCount} {activeCount === 1 ? "item" : "items"} left
+          </ThemedText>
+          <TouchableOpacity onPress={handleClear}>
+            <ThemedText>Clear Completed</ThemedText>
+          </TouchableOpacity>
+        </ThemedView>
+
         <ThemedView style={styles.tab}>
           <TouchableOpacity onPress={() => setFilter("all")}>
-            <ThemedText style={filter === "all" && { color: "#3A7CFD" }}>
+            <ThemedText style={filter === "all" && styles.activeTab}>
               All
             </ThemedText>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setFilter("active")}>
-            <ThemedText style={filter === "active" && { color: "#3A7CFD" }}>
+            <ThemedText style={filter === "active" && styles.activeTab}>
               Active
             </ThemedText>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => setFilter("completed")}>
-            <ThemedText style={filter === "completed" && { color: "#3A7CFD" }}>
+            <ThemedText style={filter === "completed" && styles.activeTab}>
               Completed
             </ThemedText>
           </TouchableOpacity>
         </ThemedView>
+
         <ThemedText style={styles.dragText}>
           Drag and drop to reorder
         </ThemedText>
@@ -126,8 +131,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  img: {
-    position: "absolute",
+  loading: {
+    flex: 1,
+    textAlign: "center",
+    marginTop: 100,
   },
   listContainer: {
     marginHorizontal: 24,
@@ -138,10 +145,23 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 50 },
     shadowOpacity: 0.65,
     shadowRadius: 50,
+    maxHeight: "57%",
+  },
+  scrollView: {
+    flexGrow: 0,
   },
   firstItem: {
     borderTopLeftRadius: 5,
     borderTopRightRadius: 5,
+  },
+  emptyState: {
+    padding: 40,
+    alignItems: "center",
+    borderTopLeftRadius: 5,
+    borderTopRightRadius: 5,
+  },
+  emptyText: {
+    opacity: 0.5,
   },
   listFooter: {
     paddingTop: 16,
@@ -151,23 +171,21 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     borderBottomLeftRadius: 5,
     borderBottomRightRadius: 5,
-    fontFamily: "josefin-sans",
   },
   tab: {
     marginTop: 16,
     flexDirection: "row",
     paddingTop: 15,
     paddingBottom: 19,
-
     paddingHorizontal: 60,
     borderRadius: 5,
     justifyContent: "space-between",
   },
-  dragText: {
-    margin: "auto",
-    marginTop: 20,
+  activeTab: {
+    color: "#3A7CFD",
   },
-  scrollView: {
-    flexGrow: 0,
+  dragText: {
+    marginTop: 20,
+    textAlign: "center",
   },
 });

@@ -1,10 +1,25 @@
 import React, { useState } from "react";
 import { CustomCheckbox } from "./ui/CustomCheckbox";
-import { StyleSheet, TouchableOpacity } from "react-native";
+import {
+  StyleProp,
+  StyleSheet,
+  TextStyle,
+  TouchableOpacity,
+} from "react-native";
 import ThemedText from "./ThemedText";
 import { Feather } from "@expo/vector-icons";
 import ThemedView from "./ThemedView";
 import { useTheme } from "../context/ThemeContext";
+import { Id } from "../convex/_generated/dataModel";
+import { Task } from "../types/task";
+
+interface TaskProps {
+  style?: StyleProp<TextStyle>;
+  children?: React.ReactNode;
+  onDelete: () => void;
+  handleChange: (checked: boolean) => void;
+  completed: boolean;
+}
 
 export default function List({
   children,
@@ -13,7 +28,7 @@ export default function List({
   handleChange,
   completed,
   ...props
-}) {
+}: TaskProps) {
   const { theme } = useTheme();
   return (
     <ThemedView style={[styles.container, style]} {...props}>

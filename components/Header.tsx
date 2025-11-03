@@ -6,20 +6,25 @@ import {
   StyleSheet,
   TouchableOpacity,
 } from "react-native";
-import darkImg from "../assets/darkbg.png";
-import lightImg from "../assets/lightbg.png";
+
 import { Ionicons } from "@expo/vector-icons";
 import { Logo } from "./ui/Logo";
 import ThemedTextInput from "./ThemedTextInput";
 import { useState } from "react";
 import { useTheme } from "../context/ThemeContext";
 
-export default function Header({ handleSubmit }) {
+interface HeaderProps {
+  handleSubmit: (text: string, checked: boolean) => void;
+}
+
+export default function Header({ handleSubmit }: HeaderProps) {
   const [text, setText] = useState("");
   const [checked, setChecked] = useState(false);
 
   const { isDark, onThemeToggle } = useTheme();
-  const image = !isDark ? lightImg : darkImg;
+  const image = !isDark
+    ? require("../assets/lightbg.png")
+    : require("../assets/darkbg.png");
   return (
     <ImageBackground source={image} style={styles.header} resizeMode="cover">
       <View style={styles.headerView}>
@@ -42,7 +47,6 @@ export default function Header({ handleSubmit }) {
           onChangeText={setText}
           returnKeyType="done"
           defaultValue={text}
-          style={styles.input}
           checked={checked}
           setChecked={setChecked}
         />

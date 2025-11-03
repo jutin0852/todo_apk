@@ -1,23 +1,26 @@
-import { TextInput, View, StyleSheet } from "react-native";
+import { TextInput, View, StyleSheet, TextStyle, StyleProp, TextInputProps } from "react-native";
 import { CustomCheckbox } from "./ui/CustomCheckbox";
 import { useTheme } from "../context/ThemeContext";
 
+interface TextInputProp extends TextInputProps {
+  style?: StyleProp<TextStyle>;
+  children?: React.ReactNode;
+  checked: boolean;
+  setChecked: React.Dispatch<React.SetStateAction<boolean>>;
+}
 export default function ThemedTextInput({
   style,
   checked,
   setChecked,
   ...props
-}) {
-    const { theme } = useTheme();
-  
+}:TextInputProp) {
+  const { theme } = useTheme();
 
   return (
     <View
       style={[
         {
-          backgroundColor: theme.background,
-          fontFamily: "josefin-sans",
-        },
+          backgroundColor: theme.background,        },
         styles.container,
       ]}
     >

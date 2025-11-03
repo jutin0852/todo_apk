@@ -4,6 +4,8 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { ThemeProvider } from "../context/ThemeContext";
 import { useFonts } from "expo-font";
+import "react-native-gesture-handler";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL!, {
   unsavedChangesWarning: false,
@@ -26,14 +28,16 @@ export default function _Layout() {
   return (
     <>
       <ConvexProvider client={convex}>
-        <ThemeProvider>
-          <Stack screenOptions={{}}>
-            <Stack.Screen
-              name="index"
-              options={{ title: "TODO", headerShown: false }}
-            />
-          </Stack>
-        </ThemeProvider>
+        <GestureHandlerRootView >
+          <ThemeProvider>
+            <Stack screenOptions={{}}>
+              <Stack.Screen
+                name="index"
+                options={{ title: "TODO", headerShown: false }}
+              />
+            </Stack>
+          </ThemeProvider>
+        </GestureHandlerRootView>
       </ConvexProvider>
     </>
   );
