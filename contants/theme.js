@@ -1,0 +1,33 @@
+export const colors = {
+  light: {
+    listText: "#494C6B",
+    container: "#FAFAFA",
+    background: "#FFFFFF",
+    radioBorder: "#E3E4F1",
+    placeholderText: "#9495A5",
+    heading: "#9495A5",
+    listBorder: "#E3E4F1",
+    delete: "#D8D8D8",
+    shadow: "#C2C3D680",
+    // tint: tintColorLight,
+    // icon: "#687076",
+    // tabIconDefault: "#687076",
+    // tabIconSelected: tintColorLight,
+  },
+  dark: {
+    listText: "#C8CBE7",
+    background: "#25273D",
+    container: "#171823",
+    radioBorder: "#393A4B",
+    placeholderText: "#767992",
+    heading: "#5B5E7E",
+    listBorder: "#393A4B",
+    delete: "#494C6B",
+    shadow: "black",
+
+    // tint: tintColorDark,
+    // icon: "#9BA1A6",
+    // tabIconDefault: "#9BA1A6",
+    // tabIconSelected: tintColorDark,
+  },
+};
